@@ -26,6 +26,7 @@ export function App() {
   const [owner, setOwner] = useState<Address>()
   const [deployer, setDeployer] = useState<string>()
   const [error, setError] = useState<string>()
+  const [contractError, setContractError] = useState<string>()
   const [wallets, setWallets] = useState<WalletOption[]>([])
   const [walletPickerOpen, setWalletPickerOpen] = useState(false)
   const [selectedWallet, setSelectedWallet] = useState<string>()
@@ -86,6 +87,7 @@ export function App() {
 
     setStatus('connecting')
     setError(undefined)
+    setContractError(undefined)
 
     try {
       await provider.request({ method: 'eth_requestAccounts' })
@@ -94,37 +96,52 @@ export function App() {
       await wallet.switchToChain(arcChain)
 
       const walletAddress = (await wallet.getAddress(arcChain)) as Address
-      const contractOwner = await wallet.readContract<Address>(
-        {
-          address: arcFirstContractAddress,
-          abi: arcFirstContractAbi,
-          functionName: 'owner',
-          args: []
-        },
-        arcChain
-      )
-      const contractDeployer = await wallet.readContract<string>(
-        {
-          address: arcFirstContractAddress,
-          abi: arcFirstContractAbi,
-          functionName: 'contract_deployer',
-          args: []
-        },
-        arcChain
-      )
-
       setAddress(walletAddress)
-      setOwner(contractOwner)
-      setDeployer(contractDeployer)
       setSelectedWallet(walletName)
       setWalletPickerOpen(false)
       setStatus('ready')
+
+      try {
+        const contractOwner = await wallet.readContract<Address>(
+          {
+            address: arcFirstContractAddress,
+            abi: arcFirstContractAbi,
+            functionName: 'owner',
+            args: []
+          },
+          arcChain
+        )
+        const contractDeployer = await wallet.readContract<string>(
+          {
+            address: arcFirstContractAddress,
+            abi: arcFirstContractAbi,
+            functionName: 'contract_deployer',
+            args: []
+          },
+          arcChain
+        )
+
+        setOwner(contractOwner)
+        setDeployer(contractDeployer)
+      } catch (caught) {
+        const message = caught instanceof Error ? caught.message : 'Connected, but contract read failed.'
+        setContractError(message)
+      }
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : 'Failed to connect through Circle App Kit.'
       setStatus('error')
       setError(message)
     }
   }
+
+  const connectLabel =
+    status === 'connecting'
+      ? 'Connecting...'
+      : address
+        ? `${selectedWallet ?? 'Connected'} ${formatAddress(address)}`
+        : hasWallet
+          ? 'Connect Wallet'
+          : 'Wallet Required'
 
   function connect() {
     if (!hasWallet) {
@@ -166,11 +183,12 @@ export function App() {
             <h1>Arc App</h1>
           </div>
           <button className="button primary" type="button" onClick={connect} disabled={status === 'connecting' || !hasWallet}>
-            {status === 'connecting' ? 'Connecting...' : hasWallet ? 'Connect Wallet' : 'Wallet Required'}
+            {connectLabel}
           </button>
         </header>
 
         {error && <section className="notice">{error}</section>}
+        {contractError && <section className="notice">Wallet connected, but contract read failed: {contractError}</section>}
 
         <section className="grid">
           <article className="tile">
