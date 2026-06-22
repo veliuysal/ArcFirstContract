@@ -8,7 +8,7 @@ contract ArcFirstContract {
         owner = msg.sender;
     }
 
-    function contract_deployer() public view returns(string memory){
+    function contract_deployer() public view returns (string memory) {
         return string(abi.encodePacked("Deployed by ", owner));
     }
 }

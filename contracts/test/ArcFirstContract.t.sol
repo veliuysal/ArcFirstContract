@@ -14,4 +14,11 @@ contract ArcFirstContractTest is Test {
     function test_OwnerIsDeployer() public view {
         assertEq(arcFirstContract.owner(), address(this));
     }
+
+    function test_ContractDeployerUsesEncodedOwner() public view {
+        assertEq(
+            keccak256(bytes(arcFirstContract.contract_deployer())),
+            keccak256(abi.encodePacked("Deployed by ", address(this)))
+        );
+    }
 }

@@ -1,78 +1,43 @@
-# ArcFirstContract
+# Arc Project
 
-**ArcFirstContract** is a Foundry-based smart contract project. It contains the
-`ArcFirstContract` contract along with its deploy script and tests.
+This workspace is split into separate projects:
 
-## Foundry
+- `contracts/` - Foundry smart contracts, scripts, tests, and deployment artifacts.
+- `app/` - React frontend using Circle App Kit, Circle's Viem v2 adapter, Viem, and Vite.
 
-This project is built with **Foundry**, a blazing fast, portable and modular
-toolkit for Ethereum application development written in Rust.
+## Contracts
 
-Foundry consists of:
-
-- **Forge**: Ethereum testing framework (like Truffle, Hardhat and DappTools).
-- **Cast**: Swiss army knife for interacting with EVM smart contracts, sending transactions and getting chain data.
-- **Anvil**: Local Ethereum node, akin to Ganache, Hardhat Network.
-- **Chisel**: Fast, utilitarian, and verbose solidity REPL.
-
-## Documentation
-
-https://book.getfoundry.sh/
-
-## Usage
-
-### Build
+Run Foundry commands from the contracts project:
 
 ```shell
-$ forge build
+cd contracts
+forge build
+forge test
 ```
 
-### Test
+Deploy to Arc testnet:
 
 ```shell
-$ forge test
-
-# Run a single test contract with verbose traces
-$ forge test --match-contract ArcFirstContractTest -vvv
+cd contracts
+source ../.env
+forge script script/ArcFirstContract.s.sol:ArcFirstContractScript --rpc-url arc_testnet --private-key <your_private_key> --broadcast
 ```
 
-### Format
+Verify the latest deployed contract:
 
 ```shell
-$ forge fmt
+cd contracts
+forge verify-contract 0xb994b0f2579587f5e6b2ea5972d3398f04c00628 src/ArcFirstContract.sol:ArcFirstContract --chain-id 5042002 --verifier blockscout --verifier-url https://testnet.arcscan.app/api --watch
 ```
 
-### Gas Snapshots
+## App
+
+Run frontend commands from the app project:
 
 ```shell
-$ forge snapshot
+cd app
+pnpm install
+pnpm run dev
 ```
 
-### Anvil
-
-```shell
-$ anvil
-```
-
-### Deploy
-
-```shell
-$ forge script script/ArcFirstContract.s.sol:ArcFirstContractScript --rpc-url <your_rpc_url> --private-key <your_private_key> --broadcast
-
-# Deploy to the Arc testnet (set ARC_TESTNET_RPC_URL in your environment)
-$ forge script script/ArcFirstContract.s.sol:ArcFirstContractScript --rpc-url arc_testnet --private-key <your_private_key> --broadcast
-```
-
-### Cast
-
-```shell
-$ cast <subcommand>
-```
-
-### Help
-
-```shell
-$ forge --help
-$ anvil --help
-$ cast --help
-```
+The app uses the browser wallet provider through Circle's Viem v2 adapter.

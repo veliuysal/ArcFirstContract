@@ -1,6 +1,8 @@
 # Compiler files
 cache/
 out/
+contracts/cache/
+contracts/out/
 
 # Commonly ignored directories
 .logs/
@@ -10,6 +12,9 @@ out/
 !/broadcast
 /broadcast/*/31337/
 /broadcast/**/dry-run/
+!/contracts/broadcast
+/contracts/broadcast/*/31337/
+/contracts/broadcast/**/dry-run/
 
 # Docs
 docs/
